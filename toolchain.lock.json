@@ -281,6 +281,13 @@
       "sha256": "8a869a037db465828dbe42fa7854114121280ed2691afa61fe53a25bf427a847",
       "dest": "download/MUI-5.0-20210831-os3.lha",
       "note": "extracted into /opt/mui-sdk by the final stage"
+    },
+    {
+      "name": "AmiSSL-SDK.lha",
+      "url": "https://github.com/jens-maus/amissl/releases/download/6.1/AmiSSL-6.1-SDK.lha",
+      "sha256": "4bad86512fd062cad7d82cd933e439eb6d4c2a6f9fbd7ae7c605981f8320953e",
+      "dest": "download/AmiSSL-SDK.lha",
+      "note": "AmiSSL developer SDK (Apache-2.0), the release the URL names: OpenSSL headers, AmiSSL inline headers and link libraries, for programs that open AmiSSL at run time; extracted into /opt/amissl-sdk by the final stage. The name and dest carry no version: a new release changes only url and sha256"
     }
   ]
 }

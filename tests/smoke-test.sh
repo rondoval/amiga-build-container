@@ -304,6 +304,45 @@ check "MUI SDK has the explicit-base inline path" test -f "$MUI_INCLUDE_DIR/inli
 check "libraries/keymap.h (NDK 3.2 addition)" test -f "$PREFIX/m68k-amigaos/ndk-include/libraries/keymap.h"
 check "provenance manifest present" test -s "$PREFIX/etc/SOURCES" -a -s "$PREFIX/etc/toolchain.lock.json"
 
+# ---- AmiSSL SDK ---------------------------------------------------------------------------------
+# For programs that open AmiSSL at run time (kinora's network streams): OpenSSL 4's headers, off the
+# default path; the inline calls through AmiSSLBase; and the stub library, which supplies an OpenSSL
+# function passed by address (X509_free here, as libcurl passes it). The SDK's
+# clib/amisslmaster_protos.h uses Tag without including utility/tagitem.h, so that goes first.
+check "AMISSL_SDK_DIR holds an AmiSSL SDK with the OpenSSL 4 interface (AMISSL_V4xx)" \
+	grep -q "define AMISSL_V4xx" "${AMISSL_SDK_DIR:?AMISSL_SDK_DIR unset}/include/libraries/amisslmaster.h"
+cat > amissl.c <<'EOF'
+#include <utility/tagitem.h>
+#include <proto/exec.h>
+#include <proto/amisslmaster.h>
+#include <proto/amissl.h>
+#include <libraries/amisslmaster.h>
+#include <amissl/amissl.h>
+#include <openssl/ssl.h>
+#include <openssl/x509.h>
+struct Library *AmiSSLMasterBase, *AmiSSLBase, *AmiSSLExtBase;
+int main(void)
+{
+	AmiSSLMasterBase = OpenLibrary((CONST_STRPTR)"amisslmaster.library", AMISSLMASTER_MIN_VERSION);
+	if (AmiSSLMasterBase == NULL)
+		return 20;
+	if (OpenAmiSSLTags(AMISSL_CURRENT_VERSION, AmiSSL_GetAmiSSLBase, (ULONG)&AmiSSLBase,
+	                   AmiSSL_GetAmiSSLExtBase, (ULONG)&AmiSSLExtBase, TAG_DONE) == 0)
+	{
+		SSL_CTX *context = SSL_CTX_new(TLS_client_method());
+		STACK_OF(X509) *chain = sk_X509_new_null();
+		sk_X509_pop_free(chain, X509_free);
+		SSL_CTX_free(context);
+		CloseAmiSSL();
+	}
+	CloseLibrary(AmiSSLMasterBase);
+	return 0;
+}
+EOF
+check "AmiSSL SDK: OpenSSL 4 + inline calls + stub library link (-isystem \$AMISSL_SDK_DIR/include)" \
+	"$CC" -O2 -m68040 -mhard-float -mcrt=nix20 -Wall -Wextra -Werror -isystem "$AMISSL_SDK_DIR/include" \
+	amissl.c -o amissl -L"$AMISSL_SDK_DIR/lib/AmigaOS3" -lamisslstubs
+
 # ---- host tools the stacks call ----------------------------------------------------------------
 check "sfdc generates proto/exec.h from the NDK sfd" \
 	bash -c "sfdc --target=m68k-amigaos --mode=proto --output=$T/exec_proto.h '$PREFIX/m68k-amigaos/ndk/lib/sfd/exec_lib.sfd' && grep -q PROTO_EXEC_H $T/exec_proto.h"

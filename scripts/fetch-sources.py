@@ -13,7 +13,7 @@ Layout produced (the `dest` of each row, relative to /src):
                                   tarballs gcc and binutils are built with (so `make` never
                                   downloads)
   /src/flexcat                    host tool, built by build-toolchain.sh
-  /src/download/<MUI .lha>        extracted in the final stage
+  /src/download/<MUI, AmiSSL .lha> extracted in the final stage
   /src/extra/sfd/*.sfd            SFD-only interfaces (the Emu68 resources); build-toolchain.sh
                                   generates their headers
   /src/extra/include/             headers installed as they are under m68k-amigaos/include/

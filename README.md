@@ -7,7 +7,7 @@ A shared **m68k-amigaos cross-build image** for the Amiga driver/stack projects
 The toolchain is **built from source here**, from the commits pinned in
 [`toolchain.lock.json`](toolchain.lock.json). The sources are the actively maintained AmigaPorts
 continuation of Bebbo's amiga-gcc, and every input (16 git modules, the NDK archive, the AHI
-and P96 developer kits, the Emu68 resource SFDs, the MUI SDK, gcc's gmp/mpfr/mpc
+and P96 developer kits, the Emu68 resource SFDs, the MUI and AmiSSL SDKs, gcc's gmp/mpfr/mpc
 prerequisites) is pinned by commit or sha256.
 
 ## Tags
@@ -58,10 +58,20 @@ Toolchain at `/opt/amiga` (also reachable as `/opt/m68k-amigaos`, on `PATH`):
   `--system-kanji-code`/`--archive-kanji-code` options), `flexcat`, plus `cmake` 4.2, `make`, `xxd`,
   `git`, `python3`, `perl`.
 * **MUI 5.0 SDK** (official `amiga-mui/muidev` os3 release, complete archive) at `/opt/mui-sdk`.
+* **AmiSSL SDK** (official `jens-maus/amissl` release, the one the lock pins, complete archive) at
+  `/opt/amissl-sdk`, for programs that open AmiSSL at run time (Kinora's network streams): OpenSSL's headers, the
+  AmiSSL inline headers and the OS3 link libraries (`libamisslstubs.a`, `libamisslauto.a`) under
+  `$AMISSL_SDK_DIR` (`AmiSSL/Developer`). Like the MUI SDK it stays off the default include path,
+  so its `openssl/` headers reach only the programs that ask for them: add
+  `-isystem "$AMISSL_SDK_DIR/include"` and `-L"$AMISSL_SDK_DIR/lib/AmigaOS3"`. Its
+  `clib/amisslmaster_protos.h` uses `Tag` without including `<utility/tagitem.h>`: include that (or
+  `<proto/dos.h>`) before `<proto/amisslmaster.h>`. The lock row (`AmiSSL-SDK.lha`) carries no
+  version in its name or destination: a new AmiSSL release is its `url` and
+  `scripts/update-lock.py --files AmiSSL-SDK.lha`, with no change to the Dockerfile.
 
 The SDK headers (AHI, P96, Emu68 resources) live in `m68k-amigaos/include/`, on the compiler's
 default include path next to the NDK's, so consumers need no `-I` for them.
-Configure hints are baked in as env vars: `MUI_INCLUDE_DIR`, `SANA2_INCLUDE_DIR`.
+Configure hints are baked in as env vars: `MUI_INCLUDE_DIR`, `SANA2_INCLUDE_DIR`, `AMISSL_SDK_DIR`.
 Provenance travels with the image: `/opt/amiga/etc/toolchain.lock.json` (the lock that built it) and
 `/opt/amiga/etc/SOURCES` (the resolved commits and archive checksums).
 
@@ -171,4 +181,6 @@ the NDK 3.2 headers (public Aminet archive), the AHI developer kit (Aminet), the
 SFDs and `resources/cma.h` (Mozilla Public License 2.0, <https://mozilla.org/MPL/2.0/>; sources at
 <https://github.com/michalsc>), the videocodec.library and vchiq.device headers (BSD-3-Clause,
 <https://github.com/rondoval>), the gic400.library SFD and header (MPL-2.0 or GPL-2.0-or-later,
-<https://github.com/rondoval/emu68-gic400-library>), and the **complete, unmodified** MUI 5.0 developer SDK.
+<https://github.com/rondoval/emu68-gic400-library>), the **complete, unmodified** MUI 5.0 developer SDK, and the
+**complete, unmodified** AmiSSL developer SDK (AmiSSL and OpenSSL: Apache License 2.0,
+<https://www.apache.org/licenses/LICENSE-2.0>; sources at <https://github.com/jens-maus/amissl>).
