@@ -8,12 +8,12 @@ the lock; this script keeps no per-module tables of its own.
 
 Layout produced (the `dest` of each row, relative to /src):
   /src/amiga-gcc/                 orchestrator (AmigaPorts/m68k-amigaos-gcc) at its pin
-  /src/amiga-gcc/projects/<mod>/  every module at its pin, lha included (so `make` never clones)
-  /src/amiga-gcc/download/        NDK3.2.lha, the SDK archives (AHI, P96), the gmp/mpfr/mpc
-                                  tarballs gcc and binutils are built with (so `make` never
-                                  downloads)
-  /src/flexcat                    host tool, built by build-toolchain.sh
-  /src/download/<MUI, AmiSSL .lha> extracted in the final stage
+  /src/amiga-gcc/projects/<mod>/  every module at its pin, lha and flexcat included (so `make`
+                                  never clones)
+  /src/amiga-gcc/download/        NDK3.2.lha, the SDK archives (AHI, P96, AmiSSL), the
+                                  gmp/mpfr/mpc tarballs gcc and binutils are built with (so
+                                  `make` never downloads)
+  /src/download/<MUI .lha>        extracted in the final stage
   /src/extra/sfd/*.sfd            SFD-only interfaces (the Emu68 resources); build-toolchain.sh
                                   generates their headers
   /src/extra/include/             headers installed as they are under m68k-amigaos/include/
@@ -91,7 +91,7 @@ def check_archive_pins(lock: Lock, orch: Path) -> None:
 def check_sdk_pins(lock: Lock, orch: Path) -> None:
     """Each SDK's .sdk descriptor pins its archive as well; if upstream re-pins one, follow.
 
-    `make sdk=<sdk>` hands the descriptor's checksum to scripts/sdk-download for download/<basename of
+    `make sdk-<sdk>` hands the descriptor's checksum to scripts/sdk-download for download/<basename of
     its Url>, which leaves an archive that verifies alone and otherwise discards it and reaches
     for the network the build step does not have. So both the name and the checksum must agree.
     """

@@ -6,7 +6,7 @@
       "name": "m68k-amigaos-gcc",
       "url": "https://github.com/AmigaPorts/m68k-amigaos-gcc",
       "ref": "master",
-      "pin": "c40f9e09051b6819c34eb6765595641230977019",
+      "pin": "93f568203381f697716ce425fce4b11c60df310a",
       "dest": "amiga-gcc",
       "note": "the orchestrator: its Makefile builds every module below"
     },
@@ -14,15 +14,15 @@
       "name": "gcc",
       "url": "https://github.com/AmigaPorts/gcc",
       "ref": "amiga16.2",
-      "pin": "a437b637690dfea4fc03db3489cb68114c5ca3da",
+      "pin": "976e71d105f49bf665d1d9914c085877a48cf0a4",
       "dest": "amiga-gcc/projects/gcc",
       "marker": "configure"
     },
     {
       "name": "binutils",
       "url": "https://github.com/AmigaPorts/binutils-gdb",
-      "ref": "amiga-2.46",
-      "pin": "182a5100c88386b6f59b38c4d89eb150235f92c2",
+      "ref": "amiga-2.47",
+      "pin": "00dad943e92b05484ef3e6159cb5bafc319a5368",
       "dest": "amiga-gcc/projects/binutils",
       "marker": "configure"
     },
@@ -30,7 +30,7 @@
       "name": "newlib-cygwin",
       "url": "https://github.com/AmigaPorts/newlib-cygwin",
       "ref": "amiga",
-      "pin": "826e08539857e45d536eca3e2eea7db1c3067a92",
+      "pin": "97acc1a3ae2ec0f944198ee1c5bcbacfca15bd59",
       "dest": "amiga-gcc/projects/newlib-cygwin",
       "marker": "newlib/configure"
     },
@@ -38,15 +38,15 @@
       "name": "libnix",
       "url": "https://github.com/AmigaPorts/libnix",
       "ref": "master",
-      "pin": "a5ce7231e6a5b1d2d07453c6532a046715b43665",
+      "pin": "bb351f66785b5a9ee8903a07e902ef0395446426",
       "dest": "amiga-gcc/projects/libnix",
-      "marker": "Makefile.gcc6"
+      "marker": "Makefile.m68k-amigaos"
     },
     {
       "name": "clib2",
       "url": "https://github.com/AmigaPorts/clib2",
       "ref": "master",
-      "pin": "0481d635fe852f7ef150d712a9a12726a03463e3",
+      "pin": "2a82de40502a1c97d85cd28dd0f117a8732a3483",
       "dest": "amiga-gcc/projects/clib2",
       "marker": "LICENSE"
     },
@@ -62,23 +62,15 @@
       "name": "sfdc",
       "url": "https://github.com/AmigaPorts/sfdc",
       "ref": "master",
-      "pin": "4c670c89a1e56708371b5e863421b10302a2e2c1",
+      "pin": "c209da196bfa98c9829effdd90b7d22f896094cf",
       "dest": "amiga-gcc/projects/sfdc",
-      "marker": "configure"
-    },
-    {
-      "name": "fd2sfd",
-      "url": "https://github.com/AmigaPorts/fd2sfd",
-      "ref": "master",
-      "pin": "a0ae60d140fdfd30f889810faea07cc6968d1fd0",
-      "dest": "amiga-gcc/projects/fd2sfd",
       "marker": "configure"
     },
     {
       "name": "fd2pragma",
       "url": "https://github.com/AmigaPorts/fd2pragma",
       "ref": "master",
-      "pin": "bcffac5c89295baf1db033addc984312b4b4a722",
+      "pin": "351b3b9d6eb3afeac9cc28343c08643324770f54",
       "dest": "amiga-gcc/projects/fd2pragma",
       "marker": "makefile"
     },
@@ -102,7 +94,7 @@
       "name": "aros-stuff",
       "url": "https://github.com/AmigaPorts/aros-stuff",
       "ref": "master",
-      "pin": "2e5582beca7525c77f96fcb2b8c3e1d01dd76b7d",
+      "pin": "622d69af242de28fcb840d3bd0caf44b0e01b5f6",
       "dest": "amiga-gcc/projects/aros-stuff",
       "marker": "pthreads/Makefile"
     },
@@ -110,7 +102,7 @@
       "name": "amiga-netinclude",
       "url": "https://github.com/AmigaPorts/amiga-netinclude",
       "ref": "main",
-      "pin": "a2529359b2e06bf9b0a92765f73a5f172378fe8b",
+      "pin": "bb339145e16ead6aa2e5a02a0919ee08ec644295",
       "dest": "amiga-gcc/projects/amiga-netinclude",
       "marker": "README.md"
     },
@@ -127,8 +119,8 @@
       "url": "https://github.com/AmigaPorts/flexcat",
       "ref": "master",
       "pin": "ef1598d734fe73bc4e1d8be6b273263567b1b33c",
-      "dest": "flexcat",
-      "note": "host tool, built by build-toolchain.sh"
+      "dest": "amiga-gcc/projects/flexcat",
+      "marker": "src/Makefile"
     },
     {
       "name": "devicetree.resource",
@@ -153,20 +145,20 @@
       "name": "emu68-vchiq-driver",
       "url": "https://github.com/rondoval/emu68-vchiq-driver",
       "ref": "main",
-      "pin": "c3f8017073827036de24ecd509574a01d274df54",
+      "pin": "719e9c33f3a486cd5a1c7323bd6d3df943523206",
       "note": "vchiq.device's public header only (devices/vchiq.h); the video libraries' interface is videocodec-library's"
     },
     {
       "name": "videocodec-library",
       "url": "https://github.com/rondoval/videocodec-library",
       "ref": "main",
-      "pin": "e9e9df2fc24281c75a74fe63d3878144773faa5f"
+      "pin": "29265b82cce73abbf58e14cabc8332d94013682c"
     },
     {
       "name": "emu68-gic400-library",
       "url": "https://github.com/rondoval/emu68-gic400-library",
       "ref": "main",
-      "pin": "c6dfbfcb47426f8c040ceaec5e2d4b30cd6cb7dd"
+      "pin": "052507b94ec6d784ccd250712ccc18cb5e6b2519"
     }
   ],
   "files": [
@@ -252,7 +244,7 @@
     {
       "name": "videocodec.h",
       "url": "https://raw.githubusercontent.com/rondoval/videocodec-library/@videocodec-library@/videocodec/include/libraries/videocodec.h",
-      "sha256": "640b1c022b48c0a18e9f7ab5b8990f9663957188a0c9b2658ed6fa9c69cc3baf",
+      "sha256": "cb98d976e932face0802846853a440cfeaee27ebe4c27b77acaf165fbdd37108",
       "dest": "extra/include/libraries/videocodec.h"
     },
     {
@@ -284,10 +276,11 @@
     },
     {
       "name": "AmiSSL-SDK.lha",
-      "url": "https://github.com/jens-maus/amissl/releases/download/6.1/AmiSSL-6.1-SDK.lha",
-      "sha256": "4bad86512fd062cad7d82cd933e439eb6d4c2a6f9fbd7ae7c605981f8320953e",
-      "dest": "download/AmiSSL-SDK.lha",
-      "note": "AmiSSL developer SDK (Apache-2.0), the release the URL names: OpenSSL headers, AmiSSL inline headers and link libraries, for programs that open AmiSSL at run time; extracted into /opt/amissl-sdk by the final stage. The name and dest carry no version: a new release changes only url and sha256"
+      "url": "https://github.com/jens-maus/amissl/releases/download/6.2/AmiSSL-6.2-SDK.lha",
+      "sha256": "7aad7bebb642d3b3e7ac3efc845955a7ed4cdce9320429d7620628d56c8ba4cc",
+      "dest": "amiga-gcc/download/AmiSSL-6.2-SDK.lha",
+      "sdk": "amissl",
+      "note": "AmiSSL developer SDK (Apache-2.0), installed by the orchestrator's sdk/amissl.sdk: OpenSSL's headers and AmiSSL's inline headers under m68k-amigaos/include, the stub and autoinit link libraries in m68k-amigaos/lib. dest is the descriptor's file name, which carries the release; url, sha256 and dest follow the descriptor at a bump (fetch-sources.py checks all three)"
     }
   ]
 }

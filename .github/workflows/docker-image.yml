@@ -131,11 +131,13 @@ jobs:
             image_var: NEPTUNE_BUILD_IMAGE
             args_var: NEPTUNE_CONFIGURE_ARGS
             args: "-DM68K_CPU=68060 -DM68K_FPU=hard"
+          # without its profiles: they are trained on the image kinora last released with, and
+          # a compiler change makes them stale (kinora retrains after a promotion)
           - name: kinora
             repo: rondoval/kinora
             image_var: KINORA_BUILD_IMAGE
             args_var: KINORA_CONFIGURE_ARGS
-            args: ""
+            args: "-DKINORA_PGO=OFF"
     name: smoke (${{ matrix.name }})
     steps:
       - name: Checkout ${{ matrix.repo }}

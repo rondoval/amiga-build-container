@@ -130,6 +130,27 @@ struct S { virtual ~S() {} virtual int v() { return 1; } };
 int f() { S s; return s.v(); }
 EOF
 check "g++ compiles C++" "$PREFIX/bin/m68k-amigaos-g++" -O2 -c hello.cpp -o hello.o
+# gcc makes every __atomic builtin a libatomic call on m68k-amigaos, even 4-byte ones (ffmpeg's
+# atomics in kinora); a hosted link adds -latomic by itself.
+cat > atomic.c <<'EOF'
+static int counter;
+static long long wide;
+int bump(void) { return __atomic_fetch_add(&counter, 1, __ATOMIC_SEQ_CST); }
+long long swap(long long value) { return __atomic_exchange_n(&wide, value, __ATOMIC_SEQ_CST); }
+EOF
+cat > atomic_main.c <<'EOF'
+int bump(void);
+long long swap(long long value);
+int main(void) { return bump() + (int)swap(5); }
+EOF
+link_atomic_hosted() {
+	"$CC" -O2 -m68040 -mhard-float -mcrt=nix20 -Wall -c atomic.c -o atomic.o || return 1
+	m68k-amigaos-nm atomic.o | grep -q ' U ___atomic_' \
+		|| { echo "no __atomic_* call left in atomic.o: the check tests nothing"; return 1; }
+	"$CC" -O2 -m68040 -mhard-float -mcrt=nix20 -Wall atomic_main.c atomic.o -o atomic.exe || return 1
+	hunk_magic atomic.exe || { echo "linked, but the result is not a HUNK executable"; return 1; }
+}
+check "hosted link resolves __atomic_* calls without -latomic" link_atomic_hosted
 
 # ---- freestanding device/library link recipe -----
 cat > dev.c <<'EOF'
@@ -157,6 +178,13 @@ build_device() {
 	hunk_magic dev.device || { echo "linked, but the result is not a HUNK executable"; return 1; }
 }
 check "freestanding link with -lc -lamiga -ldebug -lgcc" build_device
+# A -nostdlib link (a library or device that uses atomics) names libatomic itself.
+build_device_atomic() {
+	"$CC" -mcrt=nix20 -m68040 -mhard-float -nostdlib -nostartfiles -s -Wl,-e,_doNotExecute dev.o atomic.o \
+		-o dev_atomic.device -Wl,--start-group -lc -lamiga -ldebug -latomic -lgcc -Wl,--end-group || return 1
+	hunk_magic dev_atomic.device || { echo "linked, but the result is not a HUNK executable"; return 1; }
+}
+check "freestanding link with __atomic_* calls and -latomic" build_device_atomic
 
 # ---- LTO --------------------------------------------------------------------------------------
 # The consumer stacks build with -flto, which needs binutils configured WITH plugin support. A gcc
@@ -212,7 +240,7 @@ cat > headers.c <<'EOF'
 #include <proto/utility.h>
 #include <proto/intuition.h>
 #include <proto/keymap.h>
-#include <proto/cardres.h>    /* libname (card.resource) != sfd name: NDK proto + --protoname inline */
+#include <proto/cardres.h>    /* libname (card.resource) != sfd name: NDK proto + --headername inline */
 #include <inline/cardres.h>
 #include <proto/wb.h>         /* libname workbench.library != sfd name wb */
 #include <libraries/keymap.h>
@@ -287,6 +315,23 @@ ULONG read_mmio(void) { return *(volatile ULONG *)0xf2003004; }
 EOF
 check "fixed-address reads (SysBase at 4, MMIO) compile with -Warray-bounds on" \
 	"$CC" -O2 -m68040 -mhard-float -mcrt=nix20 -Wall -Wextra -Werror -c absaddr.c -o absaddr.o
+# struct timeval: the stacks mix timer.device's (the NDK's devices/timer.h) with libnix's
+# gettimeofday() and bsdsocket's select timeouts. One struct serves both headers; its POSIX names
+# are signed, as newlib's, and the NDK's own names stay ULONG over the same storage.
+cat > timeval.c <<'EOF'
+#include <devices/timer.h>
+#include <sys/time.h>
+_Static_assert((__typeof__(((struct timeval *)0)->tv_sec))-1 < 0, "tv_sec is signed");
+_Static_assert((__typeof__(((struct timeval *)0)->tv_usec))-1 < 0, "tv_usec is signed");
+_Static_assert((__typeof__(((struct timeval *)0)->tv_secs))-1 > 0, "tv_secs is the NDK's ULONG");
+_Static_assert(sizeof(struct timeval) == 8, "two longwords, as timer.device fills it");
+long elapsed_us(const struct timeval *now, const struct timeval *then)
+{
+	return (now->tv_sec - then->tv_sec) * 1000000L + (now->tv_usec - then->tv_usec);
+}
+EOF
+check "devices/timer.h + sys/time.h: one struct timeval, POSIX names signed" \
+	"$CC" -O2 -m68040 -mhard-float -mcrt=nix20 -Wall -Wextra -Werror -c timeval.c -o timeval.o
 check "SANA2_INCLUDE_DIR points at devices/sana2.h" test -f "${SANA2_INCLUDE_DIR:?SANA2_INCLUDE_DIR unset}/devices/sana2.h"
 cat > sana2.c <<'EOF'
 #include <devices/sana2.h>
@@ -305,12 +350,14 @@ check "libraries/keymap.h (NDK 3.2 addition)" test -f "$PREFIX/m68k-amigaos/ndk-
 check "provenance manifest present" test -s "$PREFIX/etc/SOURCES" -a -s "$PREFIX/etc/toolchain.lock.json"
 
 # ---- AmiSSL SDK ---------------------------------------------------------------------------------
-# For programs that open AmiSSL at run time (kinora's network streams): OpenSSL 4's headers, off the
-# default path; the inline calls through AmiSSLBase; and the stub library, which supplies an OpenSSL
-# function passed by address (X509_free here, as libcurl passes it). The SDK's
-# clib/amisslmaster_protos.h uses Tag without including utility/tagitem.h, so that goes first.
-check "AMISSL_SDK_DIR holds an AmiSSL SDK with the OpenSSL 4 interface (AMISSL_V4xx)" \
-	grep -q "define AMISSL_V4xx" "${AMISSL_SDK_DIR:?AMISSL_SDK_DIR unset}/include/libraries/amisslmaster.h"
+# For programs that open AmiSSL at run time (kinora's network streams), installed with the other
+# SDKs (the orchestrator's sdk/amissl.sdk): OpenSSL 4's headers and AmiSSL's inline headers on the
+# default include path, the stub library in m68k-amigaos/lib. The inline calls go through
+# AmiSSLBase; the stub library supplies an OpenSSL function passed by address (X509_free here, as
+# libcurl passes it). The SDK's clib/amisslmaster_protos.h uses Tag without including
+# utility/tagitem.h, so that goes first.
+check "AmiSSL SDK with the OpenSSL 4 interface (AMISSL_V4xx)" \
+	grep -q "define AMISSL_V4xx" "$PREFIX/m68k-amigaos/include/libraries/amisslmaster.h"
 cat > amissl.c <<'EOF'
 #include <utility/tagitem.h>
 #include <proto/exec.h>
@@ -339,9 +386,8 @@ int main(void)
 	return 0;
 }
 EOF
-check "AmiSSL SDK: OpenSSL 4 + inline calls + stub library link (-isystem \$AMISSL_SDK_DIR/include)" \
-	"$CC" -O2 -m68040 -mhard-float -mcrt=nix20 -Wall -Wextra -Werror -isystem "$AMISSL_SDK_DIR/include" \
-	amissl.c -o amissl -L"$AMISSL_SDK_DIR/lib/AmigaOS3" -lamisslstubs
+check "AmiSSL SDK: OpenSSL 4 + inline calls + stub library link, from the default paths" \
+	"$CC" -O2 -m68040 -mhard-float -mcrt=nix20 -Wall -Wextra -Werror amissl.c -o amissl -lamisslstubs
 
 # ---- host tools the stacks call ----------------------------------------------------------------
 check "sfdc generates proto/exec.h from the NDK sfd" \

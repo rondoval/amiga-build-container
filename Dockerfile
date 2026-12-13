@@ -4,7 +4,7 @@
 # toolchain.lock.json; no prebuilt toolchain image is consumed.
 #
 #   toolchain  ubuntu + build deps; fetch pinned sources (networked); build into /opt/amiga (offline)
-#   final      ubuntu + runtime deps; /opt/amiga copied in; MUI 5 SDK; AmiSSL SDK; env
+#   final      ubuntu + runtime deps; /opt/amiga copied in; MUI 5 SDK; env
 #   test       final + tests/smoke-test.sh, run as an unprivileged uid (CI builds this target first)
 #
 # Both stages share one base. Overridable for a trial build against another release:
@@ -57,7 +57,6 @@ RUN ln -s /opt/amiga /opt/m68k-amigaos
 ENV PATH=/opt/amiga/bin:/usr/local/bin:${PATH}
 ENV MUI_INCLUDE_DIR=/opt/mui-sdk/SDK/MUI/C/include
 ENV SANA2_INCLUDE_DIR=/opt/amiga/m68k-amigaos/ndk-include
-ENV AMISSL_SDK_DIR=/opt/amissl-sdk/AmiSSL/Developer
 
 # Official MUI 5.0 developer SDK (amiga-mui/muidev), the COMPLETE archive extracted unmodified.
 # Its explicit-base inline headers are what neptune builds against (MUI_INCLUDE_DIR).
@@ -68,21 +67,6 @@ RUN mkdir -p /opt/mui-sdk \
  && rm -f /tmp/mui.lha \
  && test -f /opt/mui-sdk/SDK/MUI/C/include/defines/muimaster.h \
  && test -f /opt/mui-sdk/SDK/MUI/C/include/inline/muimaster.h
-
-# AmiSSL developer SDK (jens-maus/amissl, the release toolchain.lock.json pins under a name without its
-# version, so a new release changes only the lock), the archive extracted unmodified: OpenSSL's
-# headers, the AmiSSL and amisslmaster inline headers, and the stub and autoinit link libraries,
-# for code that opens AmiSSL at run time. Off the default include path, so its openssl/ headers
-# reach only the code that asks for them: consumers add -isystem "$AMISSL_SDK_DIR/include" and
-# -L"$AMISSL_SDK_DIR/lib/AmigaOS3".
-COPY --from=toolchain /src/download/AmiSSL-SDK.lha /tmp/amissl.lha
-RUN mkdir -p /opt/amissl-sdk \
- && cd /opt/amissl-sdk \
- && lha xq /tmp/amissl.lha \
- && rm -f /tmp/amissl.lha \
- && test -f /opt/amissl-sdk/AmiSSL/Developer/include/inline/amissl.h \
- && test -f /opt/amissl-sdk/AmiSSL/Developer/include/openssl/ssl.h \
- && test -f /opt/amissl-sdk/AmiSSL/Developer/lib/AmigaOS3/libamisslstubs.a
 
 # Provenance travels with the image: the lock that built it, and the resolved manifest
 # (/opt/amiga/etc/SOURCES, written by the toolchain stage).
